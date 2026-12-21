@@ -1,0 +1,14 @@
+[package]
+name = "ekran-cetveli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "EkranCetveli"
+path = "src/main.rs"
+
+[dependencies]
+corseus-ortak = { path = "../ortak" }
+eframe = { workspace = true }
+windows-sys = { workspace = true, features = ["Win32_System_DataExchange", "Win32_System_Memory", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse"] }

@@ -1,0 +1,3 @@
+# Exe tek başına çalışsın diye C kitaplığı içine gömülür.
+[build]
+rustflags = ["-C", "target-feature=+crt-static"]

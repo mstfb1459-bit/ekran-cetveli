@@ -1,0 +1,10 @@
+[package]
+name = "corseus-ortak"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+eframe = { workspace = true }
+raw-window-handle = { workspace = true }
+windows-sys = { workspace = true }
