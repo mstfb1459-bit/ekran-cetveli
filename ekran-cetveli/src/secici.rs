@@ -3,7 +3,7 @@
 
 use crate::{
     cekirdek::Cekirdek,
-    cizim::{karistir, Tuval, Yazilar, ACIK, BAKIR, KENAR, PARLAMA, SONUK, YAZI, ZEMIN},
+    cizim::{self, karistir, Tuval, Yazilar},
     monitor::{self, Monitor},
     olcum::{hizala, kenar_bul, renk_adi, Alan, Bicim, Birim, Olcu, Sekil},
 };
@@ -489,24 +489,24 @@ impl Secici {
     fn cubugu_ciz(&mut self) {
         self.cubugu_diz();
         let (c, r) = (self.cubuk, 14.0 * self.olcek());
-        self.tuval.kutu(c, r, ZEMIN, 0.96, Some(KENAR));
+        self.tuval.kutu(c, r, cizim::zemin(), 0.96, Some(cizim::kenar()));
         let yazilar = self.dugme_yazilari();
         for (i, (a, d)) in self.dugmeler.clone().into_iter().enumerate() {
             let secili = d == Dugme::Mod(self.mod_);
             let ustunde = a.icinde(self.fare);
-            let zemin = if secili { BAKIR } else if ustunde { 0x4A2A18 } else { 0x2C1F18 };
-            self.tuval.kutu(a, 9.0 * self.olcek(), zemin, 1.0, (!secili).then_some(KENAR));
+            let zemin = if secili { cizim::bakir() } else if ustunde { cizim::uzeri() } else { cizim::dugme() };
+            self.tuval.kutu(a, 9.0 * self.olcek(), zemin, 1.0, (!secili).then_some(cizim::kenar()));
             let (_, k, ad) = yazilar[i];
             let (ke, kb) = self.tuval.yazi_boyu(self.yazi.kucuk, k);
             let (ae, ab) = self.tuval.yazi_boyu(self.yazi.orta, ad);
             let ara = self.p(7.0);
             let x = a.x0 + (a.en() - ke - ae - ara) / 2;
             let y = (a.y0 + a.y1) / 2;
-            self.tuval.yaz(self.yazi.kucuk, x, y - kb / 2, k, if secili { PARLAMA } else { SONUK });
-            self.tuval.yaz(self.yazi.orta, x + ke + ara, y - ab / 2, ad, if secili { 0xFFFFFF } else { YAZI });
+            self.tuval.yaz(self.yazi.kucuk, x, y - kb / 2, k, if secili { cizim::parlama() } else { cizim::sonuk() });
+            self.tuval.yaz(self.yazi.orta, x + ke + ara, y - ab / 2, ad, if secili { cizim::ustu() } else { cizim::yazi() });
         }
         let y = c.y1 - self.p(18.0);
-        self.tuval.yaz_orta(self.yazi.kucuk, (c.x0 + c.x1) / 2, y, &self.ipucu(), SONUK);
+        self.tuval.yaz_orta(self.yazi.kucuk, (c.x0 + c.x1) / 2, y, &self.ipucu(), cizim::sonuk());
     }
 
     /// Kutuyu ekranın içinde tutar.
@@ -543,8 +543,8 @@ impl Secici {
             let y = if self.altta { self.cubuk.y0 - boy - k } else { self.cubuk.y1 + k };
             q = self.sigdir(q.x0, y, en, boy);
         }
-        self.tuval.kutu(q, 10.0 * self.olcek(), ZEMIN, 0.96, Some(BAKIR));
-        self.tuval.yaz_orta(self.yazi.buyuk, (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, &m, PARLAMA);
+        self.tuval.kutu(q, 10.0 * self.olcek(), cizim::zemin(), 0.96, Some(cizim::bakir()));
+        self.tuval.yaz_orta(self.yazi.buyuk, (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, &m, cizim::parlama());
         q
     }
 
@@ -555,22 +555,22 @@ impl Secici {
         // (yazı, büyük mü, renk)
         let mut satirlar: Vec<(String, bool, u32)> = Vec::new();
         if renkli {
-            satirlar.push((self.bicim.yaz(renk), true, YAZI));
-            satirlar.push((renk_adi(renk).into(), false, SONUK));
+            satirlar.push((self.bicim.yaz(renk), true, cizim::yazi()));
+            satirlar.push((renk_adi(renk).into(), false, cizim::sonuk()));
             if self.bicim != Bicim::Hex {
-                satirlar.push((Bicim::Hex.yaz(renk), false, SONUK));
+                satirlar.push((Bicim::Hex.yaz(renk), false, cizim::sonuk()));
             }
         } else {
             let (x, y) = (self.fare.0 + self.bas_nokta.0, self.fare.1 + self.bas_nokta.1);
-            satirlar.push((format!("x {x}   y {y}"), false, YAZI));
+            satirlar.push((format!("x {x}   y {y}"), false, cizim::yazi()));
             if let Some(s) = simdiki {
                 for p in self.olcu(s).alt(self.birim).split("  ·  ") {
-                    satirlar.push((p.into(), false, SONUK));
+                    satirlar.push((p.into(), false, cizim::sonuk()));
                 }
             }
         }
         if self.kopyalandi {
-            satirlar.push((iki("Kopyalandı", "Copied").into(), true, ACIK));
+            satirlar.push((iki("Kopyalandı", "Copied").into(), true, cizim::acik()));
         }
         let buyutec = self.buyutec || renkli;
         let hucre = self.p(8.0).max(4);
@@ -611,7 +611,7 @@ impl Secici {
             .or_else(|| aday.iter().find(icinde))
             .copied()
             .unwrap_or_else(|| self.sigdir(fx + u, fy + u, en, boy));
-        self.tuval.kutu(q, 12.0 * self.olcek(), ZEMIN, 0.96, Some(KENAR));
+        self.tuval.kutu(q, 12.0 * self.olcek(), cizim::zemin(), 0.96, Some(cizim::kenar()));
         let mut y = q.y0 + ic;
         if buyutec {
             let bx = q.x0 + (en - be) / 2;
@@ -621,7 +621,7 @@ impl Secici {
         if renkli {
             // Rengin kendisi, yazının sağında dolu kutu olarak.
             let k = self.p(34.0);
-            self.tuval.kutu(Alan::yeni(q.x1 - ic - k, y, q.x1 - ic, y + k), 8.0 * self.olcek(), renk, 1.0, Some(SONUK));
+            self.tuval.kutu(Alan::yeni(q.x1 - ic - k, y, q.x1 - ic, y + k), 8.0 * self.olcek(), renk, 1.0, Some(cizim::sonuk()));
         }
         for (m, b, r) in satirlar {
             let f = if b { self.yazi.orta } else { self.yazi.kucuk };
@@ -635,7 +635,7 @@ impl Secici {
         for j in 0..sy {
             for i in 0..sx {
                 let p = (self.fare.0 + i - sx / 2, self.fare.1 + j - sy / 2);
-                let renk = if e.icinde(p) { self.resim.dilim()[(p.1 * self.resim.en + p.0) as usize] } else { ZEMIN };
+                let renk = if e.icinde(p) { self.resim.dilim()[(p.1 * self.resim.en + p.0) as usize] } else { cizim::zemin() };
                 // Hücreler arası ince çizgi, pikselleri saymayı kolaylaştırır.
                 let a = Alan::yeni(bx + i * h, by + j * h, bx + (i + 1) * h, by + (j + 1) * h);
                 self.tuval.hucre(a, renk, karistir(renk, if parlak(renk) { 0 } else { 0xFFFFFF }, 0.13));
@@ -643,8 +643,8 @@ impl Secici {
         }
         let (cx, cy) = (bx + sx / 2 * h, by + sy / 2 * h);
         let o = Alan::yeni(cx, cy, cx + h, cy + h);
-        self.tuval.cerceve(o, 2, ACIK);
-        self.tuval.cerceve(Alan::yeni(o.x0 - 2, o.y0 - 2, o.x1 + 2, o.y1 + 2), 1, 0x140A05);
+        self.tuval.cerceve(o, 2, cizim::acik());
+        self.tuval.cerceve(Alan::yeni(o.x0 - 2, o.y0 - 2, o.x1 + 2, o.y1 + 2), 1, cizim::dis());
     }
 
     fn ciz(&mut self) {
@@ -659,23 +659,23 @@ impl Secici {
         // İmleçten geçen ince kılavuz çizgileri: elle çizerken hizayı gösterir.
         if !cubukta && self.mod_ != Mod::Renk && (self.bas.is_some() || !self.oto_kenar || self.mod_ == Mod::Cizgi) {
             let (x, y) = self.fare;
-            self.tuval.dolgu(Alan::yeni(e.x0, y, e.x1, y + 1), ACIK, 0.45);
-            self.tuval.dolgu(Alan::yeni(x, e.y0, x + 1, e.y1), ACIK, 0.45);
+            self.tuval.dolgu(Alan::yeni(e.x0, y, e.x1, y + 1), cizim::acik(), 0.45);
+            self.tuval.dolgu(Alan::yeni(x, e.y0, x + 1, e.y1), cizim::acik(), 0.45);
         }
         match simdiki {
             Some(Son::Kutu(a)) => {
                 // Ekranın kenarına dayanan şeklin çizgisi görünsün diye içeri alınır.
                 let c = Alan::yeni(a.x0.max(e.x0 + k), a.y0.max(e.y0 + k), a.x1.min(e.x1 - k), a.y1.min(e.y1 - k));
-                self.tuval.cerceve(c, k, if self.son.is_some() || self.bas.is_some() { ACIK } else { BAKIR });
-                self.tuval.cerceve(Alan::yeni(c.x0 - k, c.y0 - k, c.x1 + k, c.y1 + k), 1, 0x140A05);
+                self.tuval.cerceve(c, k, if self.son.is_some() || self.bas.is_some() { cizim::acik() } else { cizim::bakir() });
+                self.tuval.cerceve(Alan::yeni(c.x0 - k, c.y0 - k, c.x1 + k, c.y1 + k), 1, cizim::dis());
             }
             Some(Son::Cizgi(a, b)) => {
                 let o = self.olcek();
-                self.tuval.cizgi(a, b, 4.0 * o, 0x140A05);
-                self.tuval.cizgi(a, b, 2.0 * o, ACIK);
+                self.tuval.cizgi(a, b, 4.0 * o, cizim::dis());
+                self.tuval.cizgi(a, b, 2.0 * o, cizim::acik());
                 for u in [a, b] {
                     let r = self.p(4.0);
-                    self.tuval.kutu(Alan::yeni(u.0 - r, u.1 - r, u.0 + r + 1, u.1 + r + 1), r as f32 + 0.5, ACIK, 1.0, Some(0x140A05));
+                    self.tuval.kutu(Alan::yeni(u.0 - r, u.1 - r, u.0 + r + 1, u.1 + r + 1), r as f32 + 0.5, cizim::acik(), 1.0, Some(cizim::dis()));
                 }
             }
             None => {}

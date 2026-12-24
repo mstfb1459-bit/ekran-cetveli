@@ -555,7 +555,7 @@ impl Cekirdek {
         self.ileti(WM_KOMUT, k.no() as usize, if pencereden { 3 } else { 2 });
     }
 
-    fn cetvel_tazele(&self) {
+    pub fn cetvel_tazele(&self) {
         if self.cetvel_acik.load(Ordering::Relaxed) {
             self.ileti(WM_KOMUT, 100, 0);
         }

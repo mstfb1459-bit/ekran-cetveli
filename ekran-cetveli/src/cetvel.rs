@@ -2,7 +2,7 @@
 
 use crate::{
     cekirdek::{Cekirdek, CetvelYeri},
-    cizim::{Tuval, Yazilar, ACIK, BAKIR, KENAR, PARLAMA, SONUK, YAZI, ZEMIN},
+    cizim::{self, Tuval, Yazilar},
     monitor,
     olcum::{Alan, Birim},
 };
@@ -348,23 +348,23 @@ impl Cetvel {
         let (uz, dik) = (self.yer.uz, self.yer.dik);
         let kal = kalinlik(dik, self.olcek);
         let ince = self.p(1.0).max(1);
-        self.tuval.dolgu(self.tuval.tam(), ZEMIN, 1.0);
+        self.tuval.dolgu(self.tuval.tam(), cizim::zemin(), 1.0);
         // Kenarlık yalnız ölçen kenarda bakırdır.
-        self.tuval.dolgu(self.kutu(0, kal - ince, uz, kal), KENAR, 1.0);
-        self.tuval.dolgu(self.kutu(0, 0, ince, kal), BAKIR, 1.0);
-        self.tuval.dolgu(self.kutu(uz - ince, 0, uz, kal), BAKIR, 1.0);
-        self.tuval.dolgu(self.kutu(0, 0, uz, ince), BAKIR, 1.0);
+        self.tuval.dolgu(self.kutu(0, kal - ince, uz, kal), cizim::kenar(), 1.0);
+        self.tuval.dolgu(self.kutu(0, 0, ince, kal), cizim::bakir(), 1.0);
+        self.tuval.dolgu(self.kutu(uz - ince, 0, uz, kal), cizim::bakir(), 1.0);
+        self.tuval.dolgu(self.kutu(0, 0, uz, ince), cizim::bakir(), 1.0);
 
         let (adim, sayi, orta, kat) = cizelge(self.birim, self.px_mm);
         let mut i = 1;
         while (i as f32 * adim).round() as i32 + ince < uz {
             let u = (i as f32 * adim).round() as i32;
             let (boy, renk) = if i % sayi == 0 {
-                (16.0, PARLAMA)
+                (16.0, cizim::parlama())
             } else if i % orta == 0 {
-                (11.0, ACIK)
+                (11.0, cizim::acik())
             } else {
-                (6.0, SONUK)
+                (6.0, cizim::sonuk())
             };
             self.tuval.dolgu(self.kutu(u, 0, u + ince, self.p(boy)), renk, 1.0);
             if i % sayi == 0 {
@@ -374,16 +374,16 @@ impl Cetvel {
                 // Uca değen sayı yarım görünmesin.
                 if u + yari + ince * 2 < uz {
                     if dik {
-                        self.tuval.yaz(self.yazi.kucuk, self.p(20.0), u - yari, &m, YAZI);
+                        self.tuval.yaz(self.yazi.kucuk, self.p(20.0), u - yari, &m, cizim::yazi());
                     } else {
-                        self.tuval.yaz(self.yazi.kucuk, u - yari, self.p(17.0), &m, YAZI);
+                        self.tuval.yaz(self.yazi.kucuk, u - yari, self.p(17.0), &m, cizim::yazi());
                     }
                 }
             }
             i += 1;
         }
         if let Some(u) = self.isaret {
-            self.tuval.dolgu(self.kutu(u, 0, u + ince, kal), ACIK, 0.9);
+            self.tuval.dolgu(self.kutu(u, 0, u + ince, kal), cizim::acik(), 0.9);
         }
         self.dugmeleri_ciz(kal);
         self.boy_yazisi(kal);
@@ -406,13 +406,13 @@ impl Cetvel {
             self.dugmeler.push((a, d));
             u -= en + ara;
             let ust = self.uzerinde == Some(d);
-            self.tuval.kutu(a, 6.0 * self.olcek, if ust { BAKIR } else { 0x2C1F18 }, 1.0, (!ust).then_some(KENAR));
+            self.tuval.kutu(a, 6.0 * self.olcek, if ust { cizim::bakir() } else { cizim::dugme() }, 1.0, (!ust).then_some(cizim::kenar()));
             let (f, m) = match d {
                 Dugme::Kapat => (self.yazi.simge, KAPAT),
                 Dugme::Cevir => (self.yazi.simge, CEVIR),
                 Dugme::Birim => (self.yazi.kucuk, self.birim.ad()),
             };
-            self.tuval.yaz_orta(f, (a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, m, if ust { 0xFFFFFF } else { PARLAMA });
+            self.tuval.yaz_orta(f, (a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, m, if ust { cizim::ustu() } else { cizim::parlama() });
         }
     }
 
@@ -422,7 +422,7 @@ impl Cetvel {
         if self.yer.dik {
             let x = kal - self.p(5.0) - self.p(17.0);
             let mut y = self.p(26.0);
-            for (m, r) in [(Some(toplam), YAZI), (Some(self.birim.ad().into()), SONUK), (isaret, ACIK)] {
+            for (m, r) in [(Some(toplam), cizim::yazi()), (Some(self.birim.ad().into()), cizim::sonuk()), (isaret, cizim::acik())] {
                 if let Some(m) = m {
                     self.tuval.yaz_orta(self.yazi.kucuk, x, y, &m, r);
                 }
@@ -433,9 +433,9 @@ impl Cetvel {
             let m = format!("{toplam} {}", self.birim.ad());
             let x = self.p(18.0);
             let (en, boy) = self.tuval.yazi_boyu(self.yazi.orta, &m);
-            self.tuval.yaz(self.yazi.orta, x, y - boy / 2, &m, YAZI);
+            self.tuval.yaz(self.yazi.orta, x, y - boy / 2, &m, cizim::yazi());
             if let Some(i) = isaret {
-                self.tuval.yaz(self.yazi.orta, x + en + self.p(16.0), y - boy / 2, &i, ACIK);
+                self.tuval.yaz(self.yazi.orta, x + en + self.p(16.0), y - boy / 2, &i, cizim::acik());
             }
         }
     }

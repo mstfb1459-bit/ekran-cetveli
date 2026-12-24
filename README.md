@@ -18,6 +18,7 @@ Yapanlar: Claude Opus 5.5 (programı tasarlayıp yazdı, gerçek ekranda test et
 - Kısayollar her yerde çalışır: Ctrl+Win+A alan, Ctrl+Win+W çizgi, Ctrl+Win+R renk, Ctrl+Win+Y cetvel
 - Saatin yanında, sistem tepsisinde durabilir ve Windows ile birlikte açılabilir. Windows ile açılıp tepside beklerken yaklaşık 13 MB bellek kullanır
 - Türkçe ya da İngilizce seçilir
+- Rengini sen seçersin: Ayarlar'da 8 hazır palet, istediğin ana renk ve istediğin arka plan; tek tuşla ilk hâline döner
 
 ## Nasıl çalışır
 
@@ -59,6 +60,7 @@ Built by Claude Opus 5.5 (designed and wrote the app, tested it on a real screen
 - Shortcuts that work everywhere: Ctrl+Win+A area, Ctrl+Win+W line, Ctrl+Win+R color, Ctrl+Win+Y ruler
 - Can wait next to the clock in the system tray, and can start with Windows. Started with Windows and waiting in the tray, it uses about 13 MB of memory
 - English or Turkish
+- Pick your own look: 8 ready palettes in Settings, any main color and any background, and one click to reset
 
 ### How it works
 

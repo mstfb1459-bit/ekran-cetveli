@@ -21,14 +21,33 @@ pub fn tutamac(p: &impl raw_window_handle::HasWindowHandle) -> isize {
     }
 }
 
-/// Başlık çubuğunu uygulamanın koyu rengine uydurur.
-pub fn koyu_baslik(h: isize) {
-    let acik: i32 = 1;
-    let renk: u32 = 0x000C_1014;
+static BASLIK: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// Başlık çubuğunu uygulamanın zemin rengine uydurur.
+pub fn baslik(h: isize) {
+    BASLIK.store(h, std::sync::atomic::Ordering::Relaxed);
+    let z = crate::ton::zemin();
+    let koyu = crate::ton::koyu_mu() as i32;
+    let renk = u32::from_le_bytes([z.r(), z.g(), z.b(), 0]);
     unsafe {
-        DwmSetWindowAttribute(h as HWND, 20, (&raw const acik).cast(), 4);
+        DwmSetWindowAttribute(h as HWND, 20, (&raw const koyu).cast(), 4);
         // Windows 11 başlık rengi; Windows 10 bu isteği yok sayar.
         DwmSetWindowAttribute(h as HWND, 35, (&raw const renk).cast(), 4);
+    }
+}
+
+/// Renk değişince açık pencerenin başlığını da hemen yeniler.
+pub fn baslik_yenile() {
+    let h = BASLIK.load(std::sync::atomic::Ordering::Relaxed);
+    if h == 0 {
+        return;
+    }
+    baslik(h);
+    unsafe {
+        // Windows 10 yeni rengi ancak başlık yeniden çizilince gösterir.
+        let on = (GetForegroundWindow() == h as HWND) as usize;
+        DefWindowProcW(h as HWND, WM_NCACTIVATE, 1 - on, 0);
+        DefWindowProcW(h as HWND, WM_NCACTIVATE, on, 0);
     }
 }
 

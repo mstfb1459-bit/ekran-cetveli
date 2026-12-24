@@ -26,6 +26,7 @@ fn main() {
     if !win::tek_kopya(AD) {
         return;
     }
+    corseus_ortak::ton::kur(&win::veri_klasoru(AD), corseus_ortak::ton::TAKIM);
     let c = Cekirdek::baslat();
     let (ac, bekle) = channel();
     *c.ac.lock().unwrap() = Some(ac);

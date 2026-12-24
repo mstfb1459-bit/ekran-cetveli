@@ -1,18 +1,24 @@
 //! Ekran üstü pencerelerin çizimi: bellekte bir resim, yumuşak kenarlı kutu ve çizgi, GDI yazısı.
 
 use crate::olcum::Alan;
-use corseus_ortak::win::genis;
+use corseus_ortak::{ton, win::genis};
 use std::ptr::{null, null_mut};
 use windows_sys::Win32::Foundation::{HWND, SIZE};
 use windows_sys::Win32::Graphics::Gdi::*;
 
-pub const ZEMIN: u32 = 0x1E1510;
-pub const KENAR: u32 = 0x5A3A28;
-pub const YAZI: u32 = 0xF7EBE1;
-pub const SONUK: u32 = 0xB8A090;
-pub const BAKIR: u32 = 0xD9531E;
-pub const ACIK: u32 = 0xF28C38;
-pub const PARLAMA: u32 = 0xFFD0A0;
+/// Kullanıcı renk seçmediyse katmanın kendi rengi, seçtiyse onun takımı.
+macro_rules! renkler {
+    ($($ad:ident $ilk:literal $ton:ident),*) => { $(pub fn $ad() -> u32 { if ton::ozel() { ton::sayi(ton::$ton()) } else { $ilk } })* };
+}
+renkler!(
+    zemin 0x1E1510 kart, kenar 0x5A3A28 kenar, yazi 0xF7EBE1 yazi, sonuk 0xB8A090 sonuk, bakir 0xD9531E bakir,
+    acik 0xF28C38 acik, parlama 0xFFD0A0 parlama, dugme 0x2C1F18 kart2, uzeri 0x4A2A18 koyu, ustu 0xFFFFFF ustu
+);
+
+/// Ekrandaki çizgilerin dış çizgisi: çizgi koyuysa açık, açıksa koyu.
+pub fn dis() -> u32 {
+    if ton::ozel() && ton::karsitlik(ton::acik(), ton::renk(0x140A05)) < 4.0 { 0xFFFFFF } else { 0x140A05 }
+}
 
 pub fn karistir(a: u32, b: u32, t: f32) -> u32 {
     let t = (t.clamp(0.0, 1.0) * 256.0) as u32;
